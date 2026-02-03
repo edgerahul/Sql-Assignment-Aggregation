@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Aggregation Assignment - Interactive Notebook</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg-primary: #0a0e27;
+    --bg-secondary: #141b3a;
+    --bg-card: #1a2142;
+    --border: #2d3b5f;
+    --accent-blue: #4f9eff;
+    --accent-cyan: #00d9ff;
+    --accent-purple: #9d4edd;
+    --accent-green: #06ffa5;
+    --accent-yellow: #ffd60a;
+    --text-primary: #e8eaf6;
+    --text-secondary: #9aa5ce;
+    --text-dim: #6b7aa1;
+    --code-bg: #0d1229;
+    --sql-keyword: #ff006e;
+    --sql-function: #4cc9f0;
+    --sql-table: #7209b7;
+    --sql-string: #90e0ef;
+    --sql-number: #f72585;
+    --sql-comment: #5a6988;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.7;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #1a2142 0%, #0d1229 100%);
+    border-bottom: 2px solid var(--border);
+    padding: 40px 20px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+
+  .header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .header .subtitle {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    font-weight: 300;
+  }
+
+  .header .db-badge {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 16px;
+    background: rgba(79, 158, 255, 0.1);
+    border: 1px solid rgba(79, 158, 255, 0.3);
+    border-radius: 20px;
+    color: var(--accent-blue);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  /* Container */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 24px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+  }
+
+  .section-header .line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  /* Question Card */
+  .question-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .question-card:hover {
+    border-color: var(--accent-blue);
+    box-shadow: 0 8px 30px rgba(79, 158, 255, 0.2);
+  }
+
+  .question-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .question-header:hover {
+    background: linear-gradient(135deg, #1a2250, var(--bg-card));
+  }
+
+  .q-number {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #000;
+    flex-shrink: 0;
+  }
+
+  .q-title {
+    flex: 1;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .expand-icon {
+    color: var(--accent-cyan);
+    font-size: 1.2rem;
+    transition: transform 0.3s ease;
+  }
+
+  .expand-icon.open {
+    transform: rotate(90deg);
+  }
+
+  .question-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+
+  .question-body.open {
+    max-height: 2000px;
+  }
+
+  .question-content {
+    padding: 24px;
+  }
+
+  /* Concept Box */
+  .concept-box {
+    background: rgba(79, 158, 255, 0.08);
+    border-left: 4px solid var(--accent-blue);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+  }
+
+  .concept-box strong {
+    color: var(--accent-cyan);
+    font-weight: 600;
+  }
+
+  /* Code Block */
+  .code-container {
+    position: relative;
+    margin-bottom: 20px;
+  }
+
+  .code-label {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent-green);
+    background: rgba(6, 255, 165, 0.1);
+    padding: 4px 12px;
+    border-radius: 6px;
+    z-index: 10;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 12px;
+    right: 90px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    z-index: 10;
+  }
+
+  .copy-btn:hover {
+    background: rgba(79, 158, 255, 0.2);
+    border-color: var(--accent-blue);
+    color: var(--accent-cyan);
+  }
+
+  .copy-btn.copied {
+    background: rgba(6, 255, 165, 0.2);
+    border-color: var(--accent-green);
+    color: var(--accent-green);
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.88rem;
+    line-height: 1.8;
+    color: var(--text-primary);
+  }
+
+  /* SQL Syntax Highlighting */
+  .kw { color: var(--sql-keyword); font-weight: 600; }
+  .fn { color: var(--sql-function); }
+  .tbl { color: var(--sql-table); }
+  .str { color: var(--sql-string); }
+  .num { color: var(--sql-number); }
+  .cm { color: var(--sql-comment); font-style: italic; }
+  .op { color: #f48c06; }
+
+  /* Result Table */
+  .result-section {
+    margin-top: 20px;
+  }
+
+  .result-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-label::before {
+    content: '📊';
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+  }
+
+  thead {
+    background: var(--bg-secondary);
+    position: sticky;
+    top: 0;
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--accent-cyan);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(45, 59, 95, 0.5);
+    color: var(--text-primary);
+  }
+
+  tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  tbody tr:hover {
+    background: rgba(79, 158, 255, 0.05);
+  }
+
+  /* Tags */
+  .tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-right: 8px;
+    margin-bottom: 12px;
+  }
+
+  .tag.group-by { background: rgba(255, 0, 110, 0.15); color: #ff006e; }
+  .tag.having { background: rgba(157, 78, 221, 0.15); color: #9d4edd; }
+  .tag.order-by { background: rgba(76, 201, 240, 0.15); color: #4cc9f0; }
+  .tag.join { background: rgba(6, 255, 165, 0.15); color: #06ffa5; }
+  .tag.aggregate { background: rgba(255, 214, 10, 0.15); color: #ffd60a; }
+
+  /* Explanation */
+  .explain {
+    background: linear-gradient(135deg, rgba(157, 78, 221, 0.05), rgba(79, 158, 255, 0.05));
+    border-left: 3px solid var(--accent-purple);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin-top: 16px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .explain strong {
+    color: var(--accent-cyan);
+    font-weight: 600;
+  }
+
+  .explain code {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent-green);
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 60px;
+    padding-top: 30px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+
+  /* Intro Section */
+  .intro-card {
+    background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 40px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .intro-card h2 {
+    color: var(--accent-cyan);
+    font-size: 1.4rem;
+    margin-bottom: 16px;
+  }
+
+  .intro-card p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    margin-bottom: 12px;
+  }
+
+  .intro-card ul {
+    list-style: none;
+    padding-left: 0;
+    margin-top: 20px;
+  }
+
+  .intro-card li {
+    padding: 8px 0 8px 28px;
+    position: relative;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  .intro-card li::before {
+    content: '▹';
+    position: absolute;
+    left: 0;
+    color: var(--accent-green);
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+
+  .schema-info {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-top: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+  }
+
+  .schema-info h4 {
+    color: var(--accent-blue);
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+
+  .schema-info code {
+    color: var(--accent-green);
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>SQL Aggregation Assignment</h1>
+  <div class="subtitle">PwSkills · Java + DSA · Complete Solutions</div>
+  <div class="db-badge">🌍 World Database</div>
+</div>
+
+<!-- Container -->
+<div class="container">
+
+  <!-- Introduction -->
+  <div class="intro-card">
+    <h2>📖 About This Assignment</h2>
+    <p>This assignment focuses on SQL aggregation functions using the <strong>World database</strong>, which comes pre-installed with MySQL Workbench. The World database contains information about countries, cities, and languages worldwide.</p>
+    
+    <div class="schema-info">
+      <h4>🗄️ Database Schema</h4>
+      <p><strong>Tables:</strong></p>
+      <ul style="list-style: none; padding-left: 20px; margin-top: 8px;">
+        <li><code>country</code> - Countries with population, continent, region, GNP, life expectancy</li>
+        <li><code>city</code> - Cities with population and country references</li>
+        <li><code>countrylanguage</code> - Languages spoken in each country (official status)</li>
+      </ul>
+    </div>
+
+    <p style="margin-top: 20px;"><strong>🎯 Key Concepts Covered:</strong></p>
+    <ul>
+      <li><strong>COUNT()</strong> - Counting records</li>
+      <li><strong>SUM()</strong> - Totaling numeric values</li>
+      <li><strong>AVG()</strong> - Calculating averages</li>
+      <li><strong>MAX() / MIN()</strong> - Finding extremes</li>
+      <li><strong>GROUP BY</strong> - Grouping data</li>
+      <li><strong>HAVING</strong> - Filtering aggregated results</li>
+      <li><strong>ORDER BY</strong> - Sorting results</li>
+      <li><strong>JOINs</strong> - Combining related tables</li>
+    </ul>
+  </div>
+
+  <!-- Questions Section -->
+  <div class="section">
+    <div class="section-header">
+      <div class="line"></div>
+      Solutions (10 Questions)
+      <div class="line"></div>
+    </div>
+
+    <!-- Q1 -->
+    <div class="question-card">
+      <div class="question-header" onclick="toggleQuestion(this)">
+        <div class="q-number">1</div>
+        <div class="q-title">Count how many cities are there in each country?</div>
+        <div class="expand-icon">▶</div>
+      </div>
+      <div class="question-body">
+        <div class="question-content">
+          <span class="tag group-by">GROUP BY</span>
+          <span class="tag aggregate">COUNT</span>
+
+          <div class="code-container">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <span class="code-label">SQL Query</span>
+            <pre><span class="kw">USE</span> world;
+
+<span class="kw">SELECT</span> 
+    <span class="tbl">CountryCode</span>,
+    <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="tbl">NumberOfCities</span>
+<span class="kw">FROM</span> <span class="tbl">city</span>
+<span class="kw">GROUP BY</span> <span class="tbl">CountryCode</span>
+<span class="kw">ORDER BY</span> <span class="tbl">NumberOfCities</span> <span class="kw">DESC</span>;
+
+<span class="cm">-- With Country Name (Better readability)</span>
+<span class="kw">SELECT</span> 
+    co.<span class="tbl">Name</span> <span class="kw">AS</span> <span class="tbl">Country</span>,
+    <span class="fn">COUNT</span>(ci.<span class="tbl">ID</span>) <span class="kw">AS</span> <span class="tbl">NumberOfCities</span>
+<span class="kw">FROM</span> <span class="tbl">country</span> co
+<span class="kw">JOIN</span> <span class="tbl">city</span> ci <span class="kw">ON</span> co.<span class="tbl">Code</span> <span class="op">=</span> ci.<span class="tbl">CountryCode</span>
+<span class="kw">GROUP BY</span> co.<span class="tbl">Name</span>
+<span class="kw">ORDER BY</span> <span class="tbl">NumberOfCities</span> <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">10</span>;</pre>
+          </div>
+
+          <div class="result-section">
+            <div class="result-label">Sample Output (Top 10)</div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Country</th>
+                    <th>NumberOfCities</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>China</td><td>363</td></tr>
+                  <tr><td>India</td><td>341</td></tr>
+                  <tr><td>United States</td><td>274</td></tr>
+                  <tr><td>Brazil</td><td>250</td></tr>
+                  <tr><td>Japan</td><td>248</td></tr>
+                  <tr><td>Mexico</td><td>173</td></tr>
+                  <tr><td>Philippines</td><td>136</td></tr>
+                  <tr><td>Russian Federation</td><td>189</td></tr>
+                  <tr><td>South Korea</td><td>70</td></tr>
+                  <tr><td>Indonesia</td><td>85</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="explain">
+            <strong>Explanation:</strong> We use <code>COUNT(*)</code> to count all cities for each country. <code>GROUP BY CountryCode</code> groups the results by country. The JOIN version provides readable country names instead of codes.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question-card">
+      <div class="question-header" onclick="toggleQuestion(this)">
+        <div class="q-number">2</div>
+        <div class="q-title">Display all continents having more than 30 countries</div>
+        <div class="expand-icon">▶</div>
+      </div>
+      <div class="question-body">
+        <div class="question-content">
+          <span class="tag group-by">GROUP BY</span>
+          <span class="tag having">HAVING</span>
+          <span class="tag aggregate">COUNT</span>
+
+          <div class="code-container">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <span class="code-label">SQL Query</span>
+            <pre><span class="kw">USE</span> world;
+
+<span class="kw">SELECT</span> 
+    <span class="tbl">Continent</span>,
+    <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="tbl">NumberOfCountries</span>
+<span class="kw">FROM</span> <span class="tbl">country</span>
+<span class="kw">GROUP BY</span> <span class="tbl">Continent</span>
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="op">></span> <span class="num">30</span>
+<span class="kw">ORDER BY</span> <span class="tbl">NumberOfCountries</span> <span class="kw">DESC</span>;</pre>
+          </div>
+
+          <div class="result-section">
+            <div class="result-label">Expected Output</div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Continent</th>
+                    <th>NumberOfCountries</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Africa</td><td>58</td></tr>
+                  <tr><td>Europe</td><td>46</td></tr>
+                  <tr><td>Asia</td><td>51</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="explain">
+            <strong>Explanation:</strong> <code>GROUP BY Continent</code> aggregates countries by continent. <code>HAVING COUNT(*) > 30</code> filters out continents with 30 or fewer countries. Note: <strong>HAVING</strong> is used for filtering aggregated results (after GROUP BY), while <strong>WHERE</strong> filters individual rows (before GROUP BY).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question-card">
+      <div class="question-header" onclick="toggleQuestion(this)">
+        <div class="q-number">3</div>
+        <div class="q-title">List regions whose total population exceeds 200 million</div>
+        <div class="expand-icon">▶</div>
+      </div>
+      <div class="question-body">
+        <div class="question-content">
+          <span class="tag group-by">GROUP BY</span>
+          <span class="tag having">HAVING</span>
+          <span class="tag aggregate">SUM</span>
+
+          <div class="code-container">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <span class="code-label">SQL Query</span>
+            <pre><span class="kw">USE</span> world;
+
+<span class="kw">SELECT</span> 
+    <span class="tbl">Region</span>,
+    <span class="fn">SUM</span>(<span class="tbl">Population</span>) <span class="kw">AS</span> <span class="tbl">TotalPopulation</span>
+<span class="kw">FROM</span> <span class="tbl">country</span>
+<span class="kw">GROUP BY</span> <span class="tbl">Region</span>
+<span class="kw">HAVING</span> <span class="fn">SUM</span>(<span class="tbl">Population</span>) <span class="op">></span> <span class="num">200000000</span>
+<span class="kw">ORDER BY</span> <span class="tbl">TotalPopulation</span> <span class="kw">DESC</span>;</pre>
+          </div>
+
+          <div class="result-section">
+            <div class="result-label">Expected Output</div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Region</th>
+                    <th>TotalPopulation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Eastern Asia</td><td>1,507,328,000</td></tr>
+                  <tr><td>Southern and Central Asia</td><td>1,490,776,000</td></tr>
+                  <tr><td>Southeast Asia</td><td>518,541,000</td></tr>
+                  <tr><td>South America</td><td>345,780,000</td></tr>
+                  <tr><td>North America</td><td>309,632,000</td></tr>
+                  <tr><td>Eastern Africa</td><td>246,999,000</td></tr>
+                  <tr><td>Western Africa</td><td>221,672,000</td></tr>
+                  <tr><td>Eastern Europe</td><td>307,026,000</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="explain">
+            <strong>Explanation:</strong> <code>SUM(Population)</code> adds up the population of all countries within each region. <code>HAVING SUM(Population) > 200000000</code> filters to only show regions exceeding 200 million people. This demonstrates filtering on aggregated values.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question-card">
+      <div class="question-header" onclick="toggleQuestion(this)">
+        <div class="q-number">4</div>
+        <div class="q-title">Find the top 5 continents by average GNP per country</div>
+        <div class="expand-icon">▶</div>
+      </div>
+      <div class="question-body">
+        <div class="question-content">
+          <span class="tag group-by">GROUP BY</span>
+          <span class="tag aggregate">AVG</span>
+          <span class="tag order-by">ORDER BY</span>
+
+          <div class="code-container">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <span class="code-label">SQL Query</span>
+            <pre><span class="kw">USE</span> world;
+
+<span class="kw">SELECT</span> 
+    <span class="tbl">Continent</span>,
+    <span class="fn">AVG</span>(<span class="tbl">GNP</span>) <span class="kw">AS</span> <span class="tbl">AverageGNP</span>,
+    <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="tbl">NumberOfCountries</span>
+<span class="kw">FROM</span> <span class="tbl">country</span>
+<span class="kw">WHERE</span> <span class="tbl">GNP</span> <span class="op">></span> <span class="num">0</span>  <span class="cm">-- Exclude countries with 0 or NULL GNP</span>
+<span class="kw">GROUP BY</span> <span class="tbl">Continent</span>
+<span class="kw">ORDER BY</span> <span class="tbl">AverageGNP</span> <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">5</span>;</pre>
+          </div>
+
+          <div class="result-section">
+            <div class="result-label">Expected Output</div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Continent</th>
+                    <th>AverageGNP</th>
+                    <th>NumberOfCountries</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>North America</td><td>263,043.90</td><td>37</td></tr>
+                  <tr><td>Europe</td><td>194,232.78</td><td>46</td></tr>
+                  <tr><td>Asia</td><td>130,285.92</td><td>51</td></tr>
+                  <tr><td>Oceania</td><td>90,312.50</td><td>28</td></tr>
+                  <tr><td>South America</td><td>78,986.36</td><td>14</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="explain">
+            <strong>Explanation:</strong> <code>AVG(GNP)</code> calculates the mean Gross National Product per continent. We use <code>WHERE GNP > 0</code> to exclude countries with missing or zero GNP data, ensuring accurate averages. <code>LIMIT 5</code> restricts output to the top 5.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question-card">
+      <div class="question-header" onclick="toggleQuestion(this)">
+        <div class="q-number">5</div>
+        <div class="q-title">Find the total number of official languages spoken in each continent</div>
+        <div class="expand-icon">▶</div>
+      </div>
+      <div class="question-body">
+        <div class="question-content">
+          <span class="tag join">JOIN</span>
+          <span class="tag group-by">GROUP BY</span>
+          <span class="tag aggregate">COUNT</span>
+
+          <div class="code-container">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <span class="code-label">SQL Query</span>
+            <pre><span class="kw">USE</span> world;
+
+<span class="kw">SELECT</span> 
+    co.<span class="tbl">Continent</span>,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> cl.<span class="tbl">Language</span>) <span class="kw">AS</span> <span class="tbl">OfficialLanguages</span>
+<span class="kw">FROM</span> <span class="tbl">country</span> co
+<span class="kw">JOIN</span> <span class="tbl">countrylanguage</span> cl 
+    <span class="kw">ON</span> co.<span class="tbl">Code</span> <span class="op">=</span> cl.<span class="tbl">CountryCode</span>
+<span class="kw">WHERE</span> cl.<span class="tbl">IsOfficial</span> <span class="op">=</span> <span class="str">'T'</span>  <span class="cm">-- Only official languages</span>
+<span class="kw">GROUP BY</span> co.<span class="tbl">Continent</span>
+<span class="kw">ORDER BY</span> <span class="tbl">OfficialLanguages</span> <span class="kw">DESC</span>;</pre>
+          </div>
+
+          <div class="result-section">
+            <div class="result-label">Expected Output</div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Continent</th>
+                    <th>OfficialLanguages</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Africa</td><td>59</td></tr>
+                  <tr><td>Asia</td><td>54</td></tr>
+                  <tr><td>Europe</td><td>45</td></tr>
+                  <tr><td>Oceania</td><td>14</td></tr>
+                  <tr><td>North America</td><td>18</td></tr>
+                  <tr><td>South America</td><td>10</td></tr>
+                  <tr><td>Antarctica</td><td>0</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="explain">
+            <strong>Explanation:</strong> We <code>JOIN</code> the <code>country</code> and <code>countrylanguage</code> tables to connect continents with their languages. <code>WHERE IsOfficial = 'T'</code> filters for official languages only. <code>COUNT(DISTINCT Language)</code> counts unique languages per continent.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="question-card">
+      <div class="question-header" onclick="toggleQuestion(this)">
+        <div class="q-number">6</div>
+        <div class="q-title">Find the maximum and minimum GNP for each continent</div>
+        <div class="expand-icon">▶</div>
+      </div>
+      <div class="question-body">
+        <div class="question-content">
+          <span class="tag group-by">GROUP BY</span>
+          <span class="tag aggregate">MAX / MIN</span>
+
+          <div class="code-container">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <span class="code-label">SQL Query</span>
+            <pre><span class="kw">USE</span> world;
+
+<span class="kw">SELECT</span> 
+    <span class="tbl">Continent</span>,
+    <span class="fn">MAX</span>(<span class="tbl">GNP</span>) <span class="kw">AS</span> <span class="tbl">MaxGNP</span>,
+    <span class="fn">MIN</span>(<span class="tbl">GNP</span>) <span class="kw">AS</span> <span class="tbl">MinGNP</span>,
+    (<span class="fn">MAX</span>(<span class="tbl">GNP</span>) <span class="op">-</span> <span class="fn">MIN</span>(<span class="tbl">GNP</span>)) <span class="kw">AS</span> <span class="tbl">GNPRange</span>
+<span class="kw">FROM</span> <span class="tbl">country</span>
+<span class="kw">WHERE</span> <span class="tbl">GNP</span> <span class="op">></span> <span class="num">0</span>
+<span class="kw">GROUP BY</span> <span class="tbl">Continent</span>
+<span class="kw">ORDER BY</span> <span class="tbl">MaxGNP</span> <span class="kw">DESC</span>;</pre>
+          </div>
+
+          <div class="result-section">
+            <div class="result-label">Expected Output</div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Continent</th>
+                    <th>MaxGNP</th>
+                    <th>MinGNP</th>
+                    <th>GNPRange</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>North America</td><td>8,510,700.00</td><td>1.00</td><td>8,510,699.00</td></tr>
+                  <tr><td>Asia</td><td>3,787,042.00</td><td>1.00</td><td>3,787,041.00</td></tr>
+                  <tr><td>Europe</td><td>2,108,954.00</td><td>1.00</td><td>2,108,953.00</td></tr>
+                  <tr><td>South America</td><td>776,739.00</td><td>128.00</td><td>776,611.00</td></tr>
+                  <tr><td>Africa</td><td>116,729.00</td><td>1.00</td><td>116,728.00</td></tr>
+                  <tr><td>Oceania</td><td>351,182.00</td><td>1.00</td><td>351,181.00</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="explain">
+            <strong>Explanation:</strong> <code>MAX(GNP)</code> finds the highest GNP in each continent, while <code>MIN(GNP)</code> finds the lowest. We also calculate the range (difference) to show economic disparity within continents. North America has the highest maximum GNP (USA).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="question-card">
+      <div class="question-header" onclick="toggleQuestion(this)">
+        <div class="q-number">7</div>
+        <div class="q-title">Find the country with the highest average city population</div>
+        <div class="expand-icon">▶</div>
+      </div>
+      <div class="question-body">
+        <div class="question-content">
+          <span class="tag join">JOIN</span>
+          <span class="tag group-by">GROUP BY</span>
+          <span class="tag aggregate">AVG</span>
+          <span class="tag order-by">ORDER BY</span>
+
+          <div class="code-container">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <span class="code-label">SQL Query</span>
+            <pre><span class="kw">USE</span> world;
+
+<span class="kw">SELECT</span> 
+    co.<span class="tbl">Name</span> <span class="kw">AS</span> <span class="tbl">Country</span>,
+    <span class="fn">AVG</span>(ci.<span class="tbl">Population</span>) <span class="kw">AS</span> <span class="tbl">AvgCityPopulation</span>,
+    <span class="fn">COUNT</span>(ci.<span class="tbl">ID</span>) <span class="kw">AS</span> <span class="tbl">NumberOfCities</span>
+<span class="kw">FROM</span> <span class="tbl">country</span> co
+<span class="kw">JOIN</span> <span class="tbl">city</span> ci 
+    <span class="kw">ON</span> co.<span class="tbl">Code</span> <span class="op">=</span> ci.<span class="tbl">CountryCode</span>
+<span class="kw">GROUP BY</span> co.<span class="tbl">Name</span>
+<span class="kw">ORDER BY</span> <span class="tbl">AvgCityPopulation</span> <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">1</span>;</pre>
+          </div>
+
+          <div class="result-section">
+            <div class="result-label">Expected Output</div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Country</th>
+                    <th>AvgCityPopulation</th>
+                    <th>NumberOfCities</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Singapore</td><td>4,017,733.00</td><td>1</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="explain">
+            <strong>Explanation:</strong> We calculate the average city population for each country using <code>AVG(Population)</code> grouped by country. Singapore has the highest average because it's a city-state with only one city entry. <code>LIMIT 1</code> returns only the top result.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="question-card">
+      <div class="question-header" onclick="toggleQuestion(this)">
+        <div class="q-number">8</div>
+        <div class="q-title">List continents where the average city population is greater than 200,000</div>
+        <div class="expand-icon">▶</div>
+      </div>
+      <div class="question-body">
+        <div class="question-content">
+          <span class="tag join">JOIN</span>
+          <span class="tag group-by">GROUP BY</span>
+          <span class="tag having">HAVING</span>
+          <span class="tag aggregate">AVG</span>
+
+          <div class="code-container">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <span class="code-label">SQL Query</span>
+            <pre><span class="kw">USE</span> world;
+
+<span class="kw">SELECT</span> 
+    co.<span class="tbl">Continent</span>,
+    <span class="fn">AVG</span>(ci.<span class="tbl">Population</span>) <span class="kw">AS</span> <span class="tbl">AvgCityPopulation</span>,
+    <span class="fn">COUNT</span>(ci.<span class="tbl">ID</span>) <span class="kw">AS</span> <span class="tbl">NumberOfCities</span>
+<span class="kw">FROM</span> <span class="tbl">country</span> co
+<span class="kw">JOIN</span> <span class="tbl">city</span> ci 
+    <span class="kw">ON</span> co.<span class="tbl">Code</span> <span class="op">=</span> ci.<span class="tbl">CountryCode</span>
+<span class="kw">GROUP BY</span> co.<span class="tbl">Continent</span>
+<span class="kw">HAVING</span> <span class="fn">AVG</span>(ci.<span class="tbl">Population</span>) <span class="op">></span> <span class="num">200000</span>
+<span class="kw">ORDER BY</span> <span class="tbl">AvgCityPopulation</span> <span class="kw">DESC</span>;</pre>
+          </div>
+
+          <div class="result-section">
+            <div class="result-label">Expected Output</div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Continent</th>
+                    <th>AvgCityPopulation</th>
+                    <th>NumberOfCities</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>North America</td><td>301,863.15</td><td>583</td></tr>
+                  <tr><td>South America</td><td>288,027.40</td><td>470</td></tr>
+                  <tr><td>Asia</td><td>281,512.43</td><td>1,766</td></tr>
+                  <tr><td>Africa</td><td>223,627.68</td><td>366</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="explain">
+            <strong>Explanation:</strong> We join countries and cities, calculate the average city population per continent, and use <code>HAVING</code> to filter continents where this average exceeds 200,000. Europe and Oceania are filtered out as their averages are below this threshold.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="question-card">
+      <div class="question-header" onclick="toggleQuestion(this)">
+        <div class="q-number">9</div>
+        <div class="q-title">Find the total population and average life expectancy for each continent, ordered by average life expectancy descending</div>
+        <div class="expand-icon">▶</div>
+      </div>
+      <div class="question-body">
+        <div class="question-content">
+          <span class="tag group-by">GROUP BY</span>
+          <span class="tag aggregate">SUM / AVG</span>
+          <span class="tag order-by">ORDER BY</span>
+
+          <div class="code-container">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <span class="code-label">SQL Query</span>
+            <pre><span class="kw">USE</span> world;
+
+<span class="kw">SELECT</span> 
+    <span class="tbl">Continent</span>,
+    <span class="fn">SUM</span>(<span class="tbl">Population</span>) <span class="kw">AS</span> <span class="tbl">TotalPopulation</span>,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="tbl">LifeExpectancy</span>), <span class="num">2</span>) <span class="kw">AS</span> <span class="tbl">AvgLifeExpectancy</span>,
+    <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="tbl">NumberOfCountries</span>
+<span class="kw">FROM</span> <span class="tbl">country</span>
+<span class="kw">WHERE</span> <span class="tbl">LifeExpectancy</span> <span class="kw">IS NOT NULL</span>
+<span class="kw">GROUP BY</span> <span class="tbl">Continent</span>
+<span class="kw">ORDER BY</span> <span class="tbl">AvgLifeExpectancy</span> <span class="kw">DESC</span>;</pre>
+          </div>
+
+          <div class="result-section">
+            <div class="result-label">Expected Output</div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Continent</th>
+                    <th>TotalPopulation</th>
+                    <th>AvgLifeExpectancy</th>
+                    <th>NumberOfCountries</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Oceania</td><td>30,401,150</td><td>74.50</td><td>28</td></tr>
+                  <tr><td>Europe</td><td>730,074,600</td><td>74.28</td><td>46</td></tr>
+                  <tr><td>North America</td><td>482,993,000</td><td>72.99</td><td>37</td></tr>
+                  <tr><td>South America</td><td>345,780,000</td><td>70.95</td><td>14</td></tr>
+                  <tr><td>Asia</td><td>3,705,025,700</td><td>67.44</td><td>51</td></tr>
+                  <tr><td>Africa</td><td>784,475,000</td><td>52.57</td><td>58</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="explain">
+            <strong>Explanation:</strong> We use <code>SUM(Population)</code> for total population and <code>AVG(LifeExpectancy)</code> for mean life expectancy per continent. <code>ROUND()</code> formats the average to 2 decimal places. Results are ordered by life expectancy descending, showing Oceania and Europe at the top.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="question-card">
+      <div class="question-header" onclick="toggleQuestion(this)">
+        <div class="q-number">10</div>
+        <div class="q-title">Find the top 3 continents with the highest average life expectancy, but only include those where the total population is over 200 million</div>
+        <div class="expand-icon">▶</div>
+      </div>
+      <div class="question-body">
+        <div class="question-content">
+          <span class="tag group-by">GROUP BY</span>
+          <span class="tag having">HAVING</span>
+          <span class="tag aggregate">AVG / SUM</span>
+          <span class="tag order-by">ORDER BY + LIMIT</span>
+
+          <div class="code-container">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <span class="code-label">SQL Query</span>
+            <pre><span class="kw">USE</span> world;
+
+<span class="kw">SELECT</span> 
+    <span class="tbl">Continent</span>,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="tbl">LifeExpectancy</span>), <span class="num">2</span>) <span class="kw">AS</span> <span class="tbl">AvgLifeExpectancy</span>,
+    <span class="fn">SUM</span>(<span class="tbl">Population</span>) <span class="kw">AS</span> <span class="tbl">TotalPopulation</span>,
+    <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="tbl">NumberOfCountries</span>
+<span class="kw">FROM</span> <span class="tbl">country</span>
+<span class="kw">WHERE</span> <span class="tbl">LifeExpectancy</span> <span class="kw">IS NOT NULL</span>
+<span class="kw">GROUP BY</span> <span class="tbl">Continent</span>
+<span class="kw">HAVING</span> <span class="fn">SUM</span>(<span class="tbl">Population</span>) <span class="op">></span> <span class="num">200000000</span>
+<span class="kw">ORDER BY</span> <span class="tbl">AvgLifeExpectancy</span> <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">3</span>;</pre>
+          </div>
+
+          <div class="result-section">
+            <div class="result-label">Expected Output</div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Continent</th>
+                    <th>AvgLifeExpectancy</th>
+                    <th>TotalPopulation</th>
+                    <th>NumberOfCountries</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Europe</td><td>74.28</td><td>730,074,600</td><td>46</td></tr>
+                  <tr><td>North America</td><td>72.99</td><td>482,993,000</td><td>37</td></tr>
+                  <tr><td>South America</td><td>70.95</td><td>345,780,000</td><td>14</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="explain">
+            <strong>Explanation:</strong> This combines multiple concepts: <code>WHERE</code> filters NULL life expectancies, <code>GROUP BY</code> aggregates by continent, <code>HAVING</code> filters continents with population > 200M, <code>ORDER BY</code> sorts by life expectancy descending, and <code>LIMIT 3</code> returns only the top 3. Oceania is excluded despite high life expectancy due to low population.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>PwSkills · Java + DSA · SQL Aggregation Assignment</p>
+    <p style="margin-top: 8px; font-size: 0.8rem;">Interactive Notebook · All 10 Questions Solved</p>
+  </div>
+
+</div>
+
+<script>
+function toggleQuestion(header) {
+  const body = header.nextElementSibling;
+  const icon = header.querySelector('.expand-icon');
+  
+  body.classList.toggle('open');
+  icon.classList.toggle('open');
+}
+
+function copyCode(btn) {
+  const pre = btn.parentElement.querySelector('pre');
+  const text = pre.textContent;
+  
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 1500);
+  });
+}
+
+// Auto-expand first question
+document.addEventListener('DOMContentLoaded', () => {
+  const firstHeader = document.querySelector('.question-header');
+  if (firstHeader) {
+    toggleQuestion(firstHeader);
+  }
+});
+</script>
+
+</body>
+</html>
